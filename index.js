@@ -1,6 +1,14 @@
 export default {
     async fetch(request, env) {
       const url = new URL(request.url);
+
+      // 鉴权：所有端点都必须提供有效的 API Key
+      const authHeader = request.headers.get('authorization') || '';
+      const providedKey = request.headers.get('x-api-key') || authHeader.replace(/^Bearer\s+/i, '');
+      if (!env.API_KEY || providedKey !== env.API_KEY) {
+        return new Response('Unauthorized', { status: 401 });
+      }
+
       if (url.pathname === '/') {
         return new Response(renderHTMLPage(), {
           headers: {
